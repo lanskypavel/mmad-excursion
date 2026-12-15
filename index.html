@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Калькулятор стоимости однодневной экскурсии Москва — Коломна. Безубыточность, риск убытка и прогноз на 2028–2030 годы.">
+<meta name="theme-color" content="#12344c">
+<link rel="icon" href="data:,">
+<title>Москва — Коломна · Калькулятор стоимости экскурсии</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f1f5f8;
+    --card: #fff;
+    --ink: #172d3e;
+    --muted: #4e6677;
+    --line: #d8e3eb;
+    --navy: #12344c;
+    --blue: #145d85;
+    --blue-dark: #114562;
+    --sky: #e8f3fa;
+    --gold: #95521c;
+    --good: #1a684f;
+    --bad: #9b382c;
+    --shadow: 0 3px 12px #13334c08;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    font-feature-settings: "tnum";
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.45; }
+  h1,h2,h3,p { margin: 0; }
+  a { color: var(--blue-dark); text-underline-offset: 3px; }
+  button,input,select { font: inherit; }
+  button,select { cursor: pointer; }
+  button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible {
+    outline: 3px solid #277aab; outline-offset: 3px;
+  }
+  button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; color: var(--ink); }
+  .wrap { width: min(100% - 40px, 1220px); margin-inline: auto; }
+  .topbar { border-bottom: 1px solid var(--line); background: var(--card); }
+  .topbar .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; text-decoration: none; color: var(--ink); }
+  .mark { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--navy); color: white; font-size: 15px; }
+  nav { display: flex; gap: clamp(12px, 3vw, 30px); flex-wrap: wrap; }
+  nav a { font-size: 14px; font-weight: 650; color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--blue); text-decoration: underline; }
+  main { padding-block: 24px 44px; }
+  .hero {
+    min-height: 192px; display: flex; align-items: flex-end; justify-content: space-between;
+    padding: clamp(24px, 4vw, 46px); gap: 28px; overflow: hidden; border-radius: 18px;
+    color: #fff; background: radial-gradient(ellipse at 98% 2%, #327091 0%, transparent 60%), #12344c;
+  }
+  .eyebrow { color: #ccdfeb; font-weight: 650; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  h1 { margin-top: 6px; max-width: 740px; font-size: clamp(30px, 4.3vw, 52px); line-height: 1.04; letter-spacing: -.045em; }
+  .hero p { margin-top: 14px; color: #dfedf5; font-size: 15px; }
+  .route { white-space: nowrap; padding-bottom: 1px; min-width: 180px; }
+  .route-line { display: flex; align-items: center; margin-bottom: 10px; }
+  .route-line::before,.route-line::after { content: ""; display: block; width: 11px; height: 11px; flex: 0 0 auto; border: 2px solid #d8edf8; border-radius: 50%; }
+  .route-line span { flex: 1; border-top: 1px dashed #a2cadf; }
+  .route-names { display: flex; justify-content: space-between; gap: 22px; color: #ebf5fa; font-size: 13px; font-weight: 650; }
+  .period { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 18px; margin: 23px 0 16px; }
+  .period-left,.scenario-select { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .period label,.period-title { font-weight: 700; font-size: 13px; }
+  .segment { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); background: #e8eef3; border-radius: 9px; }
+  .segment button { min-height: 32px; padding: 3px 12px; border-color: transparent; font-weight: 700; background: transparent; font-size: 13px; }
+  .segment button[aria-pressed="true"] { color: var(--blue-dark); border-color: #c9dce9; background: var(--card); box-shadow: 0 1px 2px #153b5514; }
+  select { color: var(--ink); background: var(--card); border: 1px solid var(--line); padding: 8px 30px 8px 10px; border-radius: 8px; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: minmax(260px, 325px) minmax(0,1fr); gap: 18px; align-items: start; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 20px; background: var(--card); box-shadow: var(--shadow); min-width: 0; }
+  .stack { display: grid; gap: 16px; min-width: 0; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  h2 { font-size: 19px; line-height: 1.2; letter-spacing: -.025em; }
+  h3 { font-size: 16px; }
+  .quiet { padding: 5px 9px; color: var(--muted); font-weight: 650; font-size: 12px; }
+  .quiet:hover { background: var(--sky); }
+  .control { margin-top: 17px; }
+  .control label { display: block; font-weight: 700; font-size: 13px; }
+  .caption { font-size: 12px; color: var(--muted); }
+  .amount { display: flex; align-items: center; flex: 0 0 104px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .amount:focus-within { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .amount input { border: 0; min-width: 0; width: 100%; padding: 6px 0 6px 6px; text-align: right; background: transparent; outline: none; color: var(--ink); font-size: 14px; font-weight: 750; }
+  .amount span { padding: 0 7px; color: var(--muted); font-size: 12px; }
+  input[type="range"] { display: block; width: 100%; margin: 8px 0 0; min-height: 22px; accent-color: var(--blue); }
+  .divider { border-top: 1px solid var(--line); margin-block: 13px; }
+  .scenario-hint { margin-top: 8px; }
+  .recommend { display: grid; gap: 9px; background: var(--sky); border: 1px solid #ccdfeb; padding: 13px; border-radius: 10px; margin-top: 16px; }
+  .recommend strong { display: block; font-size: 23px; letter-spacing: -.04em; color: var(--blue-dark); }
+  .primary { min-height: 37px; padding: 6px 10px; color: #fff; background: var(--blue-dark); border-color: var(--blue-dark); font-size: 13px; font-weight: 700; }
+  .primary:hover { background: var(--blue); }
+  .metric-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .metric { padding: 15px 15px 12px; border-top: 3px solid #37779b; }
+  .metric .label { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .metric strong { font-size: clamp(22px, 3.1vw, 32px); letter-spacing: -.045em; display: block; margin-block: 2px; white-space: nowrap; }
+  .good { color: var(--good); }
+  .bad { color: var(--bad); }
+  .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 13px; color: var(--muted); font-size: 11px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .legend i { width: 13px; height: 3px; border-radius: 3px; background: #176b9b; }
+  .legend span + span i { background: #ad611f; }
+  .chart { display: block; width: 100%; height: 232px; margin: 10px 0 0; }
+  .graph-note { margin: 1px 0 12px; }
+  .chart-values { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 6px; }
+  .chart-values div { padding: 7px 9px; border-radius: 8px; background: var(--paper); }
+  .chart-values strong { display: block; white-space: nowrap; }
+  .wide { margin-top: 18px; }
+  .wide h2 { margin-bottom: 11px; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: right; font-size: 14px; }
+  caption { text-align: left; }
+  th,td { padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  thead th { background: #ecf2f6; font-size: 12px; color: #3d5668; }
+  tbody th,tbody td { white-space: nowrap; }
+  th:first-child,td:first-child { text-align: left; }
+  tbody tr:last-child th,tbody tr:last-child td { border-bottom: 0; }
+  .highlight td,.highlight th { background: #edf7fb; color: var(--blue-dark); }
+  .source-list { padding-left: 19px; margin-bottom: 0; }
+  .source-list li + li { margin-top: 5px; }
+  details + details { margin-top: 13px; }
+  summary { font-weight: 700; cursor: pointer; color: var(--blue-dark); }
+  details p { margin-top: 8px; color: var(--muted); font-size: 14px; }
+  .footer { color: var(--muted); font-size: 12px; padding: 2px 0 30px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 950px) {
+    .grid { grid-template-columns: minmax(230px,275px) minmax(0,1fr); }
+    .card { padding: 16px; }
+    .metric { padding: 10px; }
+    .metric .label { font-size: 12px; }
+  }
+  @media (max-width: 760px) {
+    .wrap { width: calc(100% - 24px); }
+    .grid { grid-template-columns: minmax(0,1fr); }
+    .hero { min-height: 0; flex-direction: column; align-items: flex-start; gap: 19px; }
+    .route { min-width: 170px; }
+    .metric-row { gap: 7px; }
+    .metric strong { font-size: clamp(16px, 4.3vw, 30px); }
+    .metric .caption { font-size: 11px; }
+    .chart-values { gap: 6px; }
+    .chart-values strong { font-size: 13px; }
+    nav { font-size: 12px; gap: 11px; }
+    nav a { font-size: 12px; }
+    .brand { font-size: 13px; gap: 6px; }
+  }
+  @media (max-width: 360px) {
+    .topbar .wrap { align-items: flex-start; flex-direction: column; padding-block: 9px; gap: 6px; }
+    .card { padding: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="mark" aria-hidden="true">↗</span> Экономика экскурсии</a>
+    <nav aria-label="Разделы сайта">
+      <a href="#calculator">Расчёт</a><a href="#forecast">Прогноз</a><a href="#method">Методика</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <div class="eyebrow">Учебный проект 9.1</div>
+      <h1 id="title">Стоимость однодневной экскурсии</h1>
+      <p>Автобус, Коломенский кремль и Музей пастилы · 35 мест</p>
+    </div>
+    <div class="route" aria-label="Маршрут Москва — Коломна — Москва">
+      <div class="route-line" aria-hidden="true"><span></span></div>
+      <div class="route-names" aria-hidden="true"><span>Москва</span><span>Коломна</span></div>
+    </div>
+  </section>
+  <section id="calculator" aria-label="Калькулятор стоимости">
+    <div class="period">
+      <div class="period-left"><span class="period-title" id="year-label">Год расчёта</span>
+        <div class="segment" id="years" role="group" aria-labelledby="year-label">
+          <button type="button" data-year="2026" aria-pressed="true">2026</button>
+          <button type="button" data-year="2028" aria-pressed="false">2028</button>
+          <button type="button" data-year="2029" aria-pressed="false">2029</button>
+          <button type="button" data-year="2030" aria-pressed="false">2030</button>
+        </div>
+      </div>
+      <div class="scenario-select">
+        <label for="scenario">Сценарий прогноза</label>
+        <select id="scenario">
+          <option value="low">Сдержанный</option>
+          <option value="base" selected>Базовый</option>
+          <option value="high">Стрессовый</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid">
+      <aside class="card" aria-labelledby="parameters-title">
+        <div class="row"><h2 id="parameters-title">Параметры</h2><button class="quiet" id="reset" type="button">Сбросить</button></div>
+        <div class="control">
+          <div class="row">
+            <div><label for="price">Цена билета</label><div class="caption">на участника</div></div>
+            <div class="amount"><input id="price" type="text" inputmode="decimal" autocomplete="off"><span>₽</span></div>
+          </div>
+          <input id="price-range" type="range" min="500" max="12000" step="10" aria-label="Цена билета">
+        </div>
+        <div class="control">
+          <div class="row">
+            <div><label for="fixed">Постоянные расходы</label><div class="caption">на выезд</div></div>
+            <div class="amount"><input id="fixed" type="text" inputmode="decimal" autocomplete="off"><span>₽</span></div>
+          </div>
+          <input id="fixed-range" type="range" min="15000" max="100000" step="500" aria-label="Постоянные расходы">
+        </div>
+        <div class="control">
+          <div class="row">
+            <div><label for="variable">Переменные расходы</label><div class="caption">на участника</div></div>
+            <div class="amount"><input id="variable" type="text" inputmode="decimal" autocomplete="off"><span>₽</span></div>
+          </div>
+          <input id="variable-range" type="range" min="400" max="5000" step="10" aria-label="Переменные расходы">
+        </div>
+        <div class="divider"></div>
+        <div class="row">
+          <span class="caption" id="demand-label">Сдвиг спроса, чел.</span>
+          <div class="segment" id="demand" role="group" aria-labelledby="demand-label">
+            <button type="button" data-shift="-2" aria-pressed="false">−2</button>
+            <button type="button" data-shift="0" aria-pressed="true">0</button>
+            <button type="button" data-shift="2" aria-pressed="false">+2</button>
+          </div>
+        </div>
+        <p class="caption scenario-hint">Комиссия 3 %. Целевая доля прибыли 10 %.</p>
+        <p class="caption bad" id="input-error" role="status" hidden></p>
+        <div class="recommend">
+          <div><span class="caption">Тариф при риске до 10 %</span><strong id="recommendation">—</strong></div>
+          <button class="primary" id="apply" type="button">Применить тариф</button>
+        </div>
+      </aside>
+      <div class="stack">
+        <div class="metric-row" role="region" aria-label="Основные результаты" aria-live="polite">
+          <article class="card metric"><div class="label">Порог продаж</div><strong id="threshold">—</strong><div class="caption" id="threshold-note">платных мест</div></article>
+          <article class="card metric"><div class="label">Средняя прибыль</div><strong id="average">—</strong><div class="caption">на выезд, до налогов</div></article>
+          <article class="card metric"><div class="label">Риск убытка</div><strong id="risk">—</strong><div class="caption" id="risk-note">из 50 000 прогонов</div></article>
+        </div>
+        <section class="card" aria-labelledby="chart-title">
+          <div class="row">
+            <h2 id="chart-title">Точка безубыточности</h2>
+            <div class="legend"><span><i></i>Выручка после комиссии</span><span><i></i>Расходы</span></div>
+          </div>
+          <canvas id="graph" class="chart" role="img" aria-label="График выручки после комиссии и расходов по числу проданных мест" aria-describedby="graph-note"></canvas>
+          <p id="graph-note" class="caption graph-note"></p>
+          <div class="row"><label for="seats" class="caption">Оплаченные места</label><output id="seats-count" for="seats">28 из 35</output></div>
+          <input id="seats" type="range" min="1" max="35" step="1" value="28">
+          <div class="chart-values" aria-live="polite">
+            <div><span class="caption">Выручка после комиссии</span><strong id="revenue">—</strong></div>
+            <div><span class="caption">Расходы</span><strong id="cost">—</strong></div>
+            <div><span class="caption">Прибыль выезда</span><strong id="profit">—</strong></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="card wide" aria-labelledby="compare-title">
+    <h2 id="compare-title">Сравнение моделей</h2>
+    <div class="table-scroll" role="region" aria-label="Сравнение моделей по цене и риску" tabindex="0">
+      <table><thead><tr><th scope="col">Вариант</th><th scope="col">Билет</th><th scope="col">Порог, чел.</th><th scope="col">Средняя прибыль</th><th scope="col">Риск убытка</th><th scope="col">Ожидаемый убыток¹</th></tr></thead><tbody id="comparison"></tbody></table>
+    </div>
+    <p class="caption scenario-hint">¹ На выполненный выезд, включая выезды без убытка.</p>
+  </section>
+
+  <section id="forecast" class="card wide" aria-labelledby="forecast-title">
+    <h2 id="forecast-title">Прогноз цены билета</h2>
+    <div class="table-scroll" role="region" aria-label="Прогноз по годам и сценариям" tabindex="0">
+      <table><thead><tr><th scope="col">Год</th><th scope="col">Сдержанный</th><th scope="col">Базовый</th><th scope="col">Стрессовый</th></tr></thead><tbody id="forecast-rows"></tbody></table>
+    </div>
+    <p class="caption scenario-hint">В ценах соответствующего года, с исходными параметрами проекта. Изменения в калькуляторе действуют на текущий расчёт.</p>
+  </section>
+
+  <section id="method" class="card wide" aria-labelledby="method-title">
+    <h2 id="method-title">Как устроен расчёт</h2>
+    <details>
+      <summary>Математическая модель</summary>
+      <p>Себестоимость выезда C = F + n × v, где F — постоянные расходы на выезд, n — оплаченные места, v — переменные расходы на участника. Выручка после комиссии равна 0,97 × n × P. Прибыль — разность этой выручки и себестоимости. Порог продаж — F / (0,97 × P − v) с округлением вверх. Цена по смете рассчитывается для 28 участников с учётом комиссии и целевой доли прибыли 10 %.</p>
+    </details>
+    <details>
+      <summary>Имитация и оценка риска</summary>
+      <p>Для 50 000 прогонов по методу Монте-Карло использованы те же частоты 45 сочетаний загрузки и тарифов, что в отчёте. Сайт пересчитывает результат каждого сочетания с введёнными параметрами. Риск — доля отрицательных результатов. Ожидаемый убыток — сумма убытков, делённая на число всех прогонов.</p>
+      <p>Рекомендуемая цена — максимум из 90-го процентиля цен безубыточности и цены для целевой доли прибыли 10 %, округлённый вверх до десятков рублей. Нижний и верхний уровни тарифов, вероятности сценариев и темпы индексации заданы по учебным допущениям проекта.</p>
+    </details>
+    <details>
+      <summary>Исходные данные</summary>
+      <ul class="source-list">
+        <li><a href="https://kolomna-kreml.ru/wp-content/uploads/2026/03/price_01.03.2026.pdf">Прайс-лист «Лига-тур»</a> — 6 000 ₽ за обзорную экскурсию и 1 400 ₽ за посещение Музея пастилы.</li>
+        <li>При базовой смете транспорт составляет 32 000 ₽, сопровождение и организация — 6 000 ₽, материалы — 100 ₽ на человека.</li>
+        <li>Годовые темпы роста расходов на автобус, остальные постоянные расходы и переменные расходы: сдержанный сценарий 4 / 4 / 4 %, базовый 7 / 5 / 6 %, стрессовый 10 / 8 / 9 %.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<footer class="wrap footer">Учебная модель · Москва — Коломна · Расчёты в рублях</footer>
+<script id="economic-model">
+const model = (() => {
+  const capacity = 35;
+  const commission = 0.03;
+  const marginTarget = 0.10;
+  const riskLimit = 0.10;
+  const netRate = 1 - commission;
+  const targetRate = 1 - commission - marginTarget;
+  const attendance = [20, 24, 28, 32, 35];
+  const busOffsets = [-4000, 0, 6000];
+  const museumOffsets = [-100, 0, 200];
+  // Counts of the 45 outcomes from the report's 50,000 draws (Python seed 91026).
+  // Within each row, bus is the outer index and museum is the inner index.
+  const frequencies = [
+    [163, 460, 173, 485, 1402, 454, 168, 442, 161],
+    [310, 1068, 362, 1058, 3022, 1032, 337, 1098, 331],
+    [718, 2139, 686, 2115, 6351, 2089, 709, 2156, 696],
+    [586, 1787, 565, 1764, 5372, 1837, 580, 1762, 596],
+    [226, 623, 211, 593, 1698, 604, 208, 596, 207],
+  ];
+  const runs = frequencies.flat().reduce((sum, count) => sum + count, 0);
+  const rates = { low: [.04, .04, .04], base: [.07, .05, .06], high: [.10, .08, .09] };
+  const roundPrice = value => 10 * Math.ceil((value - 1e-9) / 10);
+
+  function baseline(year, scenario) {
+    const years = year - 2026;
+    const [bus, other, variable] = rates[scenario].map(rate => (1 + rate) ** years);
+    return { fixed: 32000 * bus + 12000 * other, variable: 1500 * variable,
+      busFactor: bus, variableFactor: variable };
+  }
+
+  function outcomes({ fixed, variable, busFactor, variableFactor }, shift) {
+    return attendance.flatMap((baseSeats, i) =>
+      busOffsets.flatMap((busOffset, j) => museumOffsets.map((museumOffset, k) => {
+        const seats = Math.min(capacity, Math.max(1, baseSeats + shift));
+        const cost = fixed + busOffset * busFactor + seats * (variable + museumOffset * variableFactor);
+        return { count: frequencies[i][j * museumOffsets.length + k], seats,
+          cost, breakEven: cost / (netRate * seats) };
+      })));
+  }
+
+  function recommendation(rows) {
+    const sumSeats = rows.reduce((sum, row) => sum + row.count * row.seats, 0);
+    const sumCost = rows.reduce((sum, row) => sum + row.count * row.cost, 0);
+    const marginPrice = sumCost / (targetRate * sumSeats);
+    const ordered = [...rows].sort((a, b) => a.breakEven - b.breakEven);
+    const rank = Math.ceil((1 - riskLimit) * runs);
+    let cumulative = 0;
+    const threshold = ordered.find(row => {
+      cumulative += row.count;
+      return cumulative >= rank;
+    }).breakEven;
+    return roundPrice(Math.max(threshold, marginPrice));
+  }
+
+  function result(rows, price) {
+    let losses = 0;
+    let totalLoss = 0;
+    let totalProfit = 0;
+    for (const row of rows) {
+      const profit = netRate * price * row.seats - row.cost;
+      totalProfit += profit * row.count;
+      if (profit < -1e-7) {
+        losses += row.count;
+        totalLoss -= profit * row.count;
+      }
+    }
+    return { losses, risk: losses / runs, average: totalProfit / runs, expectedLoss: totalLoss / runs };
+  }
+
+  function threshold(price, fixed, variable) {
+    const contribution = netRate * price - variable;
+    return contribution > 0 ? Math.ceil(fixed / contribution - 1e-9) : Infinity;
+  }
+
+  function mathPrice(fixed, variable) {
+    return roundPrice((fixed / 28 + variable) / targetRate);
+  }
+
+  function single(price, fixed, variable, seats) {
+    const revenue = netRate * price * seats;
+    const cost = fixed + variable * seats;
+    return { revenue, cost, profit: revenue - cost };
+  }
+
+  return { capacity, runs, riskLimit, baseline, outcomes, recommendation, result, threshold, mathPrice, single };
+})();
+</script>
+<script id="dashboard">
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const whole = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+  const decimal = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat('ru-RU', { style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const rub = (value, precise = false) => (precise ? decimal : whole).format(value) + '\u00a0₽';
+  const limits = { price: [500, 12000], fixed: [15000, 100000], variable: [400, 5000] };
+  const ui = { year: 2026, scenario: 'base', shift: 0, seats: 28 };
+  const current = {};
+  let recommended = 0;
+  let crossing = Infinity;
+
+  function formatInput(key) {
+    el(key).value = decimal.format(current[key]);
+    el(key + '-range').value = current[key];
+  }
+
+  function updatePeriods() {
+    for (const button of el('years').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(+button.dataset.year === ui.year));
+    }
+    for (const button of el('demand').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(+button.dataset.shift === ui.shift));
+    }
+    el('scenario').disabled = ui.year === 2026;
+    el('scenario').value = ui.scenario;
+  }
+
+  function startPeriod() {
+    ui.shift = 0;
+    ui.seats = 28;
+    Object.assign(current, model.baseline(ui.year, ui.scenario));
+    current.price = model.recommendation(model.outcomes(current, ui.shift));
+    Object.keys(limits).forEach(formatInput);
+    el('seats').value = ui.seats;
+    el('input-error').hidden = true;
+    updatePeriods();
+    render();
+  }
+
+  function setTone(node, positive) {
+    node.classList.toggle('good', positive);
+    node.classList.toggle('bad', !positive);
+  }
+
+  function thresholdText(count) {
+    if (!Number.isFinite(count)) return '—';
+    return count > model.capacity ? '> ' + model.capacity : whole.format(count);
+  }
+
+  function addComparison(rows, title, price, highlighted = false) {
+    const result = model.result(rows, price);
+    const line = document.createElement('tr');
+    if (highlighted) line.className = 'highlight';
+    const titleCell = document.createElement('th');
+    titleCell.scope = 'row';
+    titleCell.textContent = title;
+    line.append(titleCell);
+    const threshold = model.threshold(price, current.fixed, current.variable);
+    for (const value of [rub(price, true), thresholdText(threshold), rub(result.average, true),
+      percent.format(result.risk), rub(result.expectedLoss, true)]) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      line.append(cell);
+    }
+    el('comparison').append(line);
+  }
+
+  function render() {
+    const { price, fixed, variable } = current;
+    const rows = model.outcomes(current, ui.shift);
+    recommended = model.recommendation(rows);
+    crossing = model.threshold(price, fixed, variable);
+    const result = model.result(rows, price);
+    const possible = crossing <= model.capacity;
+    el('recommendation').textContent = rub(recommended);
+    el('threshold').textContent = thresholdText(crossing);
+    el('threshold-note').textContent = possible ? percent.format(crossing / model.capacity) + ' мест' : 'при этой цене недостижим';
+    el('average').textContent = rub(result.average);
+    el('risk').textContent = percent.format(result.risk);
+    el('risk-note').textContent = whole.format(result.losses) + ' из ' + whole.format(model.runs) + ' прогонов';
+    setTone(el('average'), result.average >= 0);
+    setTone(el('risk'), result.risk <= model.riskLimit);
+    el('graph-note').textContent = possible
+      ? 'Для покрытия расходов нужно продать минимум ' + crossing + ' из ' + model.capacity + ' мест.'
+      : 'По заданной цене выручка при полной загрузке не покрывает расходы.';
+    el('comparison').replaceChildren();
+    addComparison(rows, 'Цена по смете', model.mathPrice(fixed, variable));
+    addComparison(rows, 'Цена по имитации', recommended, true);
+    addComparison(rows, 'Ваш расчёт', price);
+    renderSelectedSeats();
+  }
+
+  function renderSelectedSeats() {
+    const { price, fixed, variable } = current;
+    const { revenue, cost, profit } = model.single(price, fixed, variable, ui.seats);
+    el('seats-count').textContent = ui.seats + ' из ' + model.capacity;
+    el('revenue').textContent = rub(revenue, true);
+    el('cost').textContent = rub(cost, true);
+    el('profit').textContent = rub(profit, true);
+    setTone(el('profit'), profit >= 0);
+    drawChart();
+  }
+
+  function drawChart() {
+    const canvas = el('graph');
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height || current.price === undefined) return;
+    const density = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    const c = canvas.getContext('2d');
+    if (!c) return;
+    c.setTransform(density, 0, 0, density, 0, 0);
+    const left = 43;
+    const right = width - 13;
+    const top = 21;
+    const bottom = height - 32;
+    const { price, fixed, variable } = current;
+    const end = model.single(price, fixed, variable, model.capacity);
+    const max = Math.ceil(Math.max(end.revenue, end.cost) / 20000) * 20000;
+    const x = count => left + (right - left) * count / model.capacity;
+    const y = money => bottom - (bottom - top) * money / max;
+    function line(x1, y1, x2, y2, color, lineWidth = 1, dash = []) {
+      c.beginPath();
+      c.setLineDash(dash);
+      c.strokeStyle = color;
+      c.lineWidth = lineWidth;
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+      c.setLineDash([]);
+    }
+    c.font = '11px system-ui,sans-serif';
+    c.fillStyle = '#4e6677';
+    c.fillText('тыс. ₽', 0, 11);
+    for (let i = 0; i <= 4; i++) {
+      const value = i * max / 4;
+      line(left, y(value), right, y(value), '#dce6ee');
+      c.textAlign = 'right';
+      c.fillText(decimal.format(value / 1000), left - 7, y(value) + 4);
+    }
+    c.textAlign = 'center';
+    for (const mark of [0, 7, 14, 21, 28, 35]) c.fillText(mark, x(mark), bottom + 16);
+    c.textAlign = 'right';
+    c.fillText('оплаченные места', right, height - 1);
+    line(x(ui.seats), top, x(ui.seats), bottom, '#7c92a0', 1, [4, 4]);
+    const cross = fixed / (model.single(price, fixed, variable, 1).revenue - variable);
+    if (Number.isFinite(cross) && cross >= 0 && cross <= model.capacity) {
+      line(x(cross), top, x(cross), bottom, '#609689', 1.25, [4, 3]);
+    }
+    line(left, bottom, right, y(end.revenue), '#176b9b', 2.7);
+    line(left, y(fixed), right, y(end.cost), '#ad611f', 2.7);
+    const selected = model.single(price, fixed, variable, ui.seats);
+    for (const [value, color] of [[selected.revenue, '#176b9b'], [selected.cost, '#ad611f']]) {
+      c.beginPath();
+      c.arc(x(ui.seats), y(value), 4.5, 0, 2 * Math.PI);
+      c.fillStyle = color;
+      c.fill();
+      c.lineWidth = 1.5;
+      c.strokeStyle = '#fff';
+      c.stroke();
+    }
+  }
+
+  function populateForecast() {
+    for (const year of [2028, 2029, 2030]) {
+      const line = document.createElement('tr');
+      const label = document.createElement('th');
+      label.scope = 'row';
+      label.textContent = year;
+      line.append(label);
+      for (const name of ['low', 'base', 'high']) {
+        const cell = document.createElement('td');
+        if (name === 'base') cell.style.fontWeight = '700';
+        cell.textContent = rub(model.recommendation(model.outcomes(model.baseline(year, name), 0)));
+        line.append(cell);
+      }
+      el('forecast-rows').append(line);
+    }
+  }
+
+  function parseAmount(text) {
+    const compact = text.replace(/\s/gu, '').replace(',', '.');
+    return /^\d+(?:\.\d{1,2})?$/.test(compact) ? Number(compact) : NaN;
+  }
+
+  for (const [key, [min, max]] of Object.entries(limits)) {
+    el(key).addEventListener('input', event => {
+      const value = parseAmount(event.target.value);
+      const valid = Number.isFinite(value) && value >= min && value <= max;
+      event.target.setAttribute('aria-invalid', String(!valid));
+      el('input-error').hidden = valid;
+      if (!valid) {
+        el('input-error').textContent = 'Допустимое значение от ' + rub(min) + ' до ' + rub(max) + '.';
+        return;
+      }
+      current[key] = value;
+      el(key + '-range').value = value;
+      render();
+    });
+    el(key).addEventListener('blur', event => {
+      formatInput(key);
+      event.target.removeAttribute('aria-invalid');
+      el('input-error').hidden = true;
+    });
+    el(key).addEventListener('keydown', event => {
+      if (event.key === 'Enter') event.target.blur();
+    });
+    el(key + '-range').addEventListener('input', event => {
+      current[key] = Number(event.target.value);
+      formatInput(key);
+      render();
+    });
+  }
+
+  el('years').addEventListener('click', event => {
+    const button = event.target.closest('[data-year]');
+    if (!button || ui.year === Number(button.dataset.year)) return;
+    ui.year = Number(button.dataset.year);
+    startPeriod();
+  });
+  el('scenario').addEventListener('change', event => {
+    ui.scenario = event.target.value;
+    startPeriod();
+  });
+  el('demand').addEventListener('click', event => {
+    const button = event.target.closest('[data-shift]');
+    if (!button) return;
+    ui.shift = Number(button.dataset.shift);
+    updatePeriods();
+    render();
+  });
+  el('seats').addEventListener('input', event => {
+    ui.seats = Number(event.target.value);
+    renderSelectedSeats();
+  });
+  el('reset').addEventListener('click', startPeriod);
+  el('apply').addEventListener('click', () => {
+    current.price = recommended;
+    formatInput('price');
+    render();
+  });
+
+  populateForecast();
+  startPeriod();
+  new ResizeObserver(drawChart).observe(el('graph'));
+})();
+</script>
+</body>
+</html>
